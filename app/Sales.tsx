@@ -31,7 +31,7 @@ export default async function Sales({ demo = false }: { demo?: boolean }) {
   const cta = <><a className="cta" href="#order">Order your Bio-Oil now</a><a className="cta alt" href="#offers">View special offers</a></>;
   return <div className="lp">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-    <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" />
     {!demo && <><Pixel id={s.pixel} /><Analytics id={s.ga} /></>}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
