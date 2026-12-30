@@ -10,7 +10,15 @@ export async function POST(req: Request) {
   const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const { data, error } = await anon.auth.signInWithPassword({ email: who, password: String(f.get('password') || '').slice(0, 200) });
   const fail = NextResponse.redirect(new URL('/login?e=1', req.url), 303);
-  if (error || !data.session) return fail;
+  if (error || !data.session) {
+  console.error('SUPABASE LOGIN ERROR:', error?.message);
+  console.error('LOGIN EMAIL:', who);
+
+  return new Response(
+    `Supabase login error: ${error?.message || 'No session returned'}`,
+    { status: 401 }
+  );
+}
   const { data: a } = await db.from('staff').select('id').eq('id', data.user.id).eq('active', true).maybeSingle();
   if (!a) return fail;
   const res = NextResponse.redirect(new URL('/admin', req.url), 303);
