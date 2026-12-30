@@ -54,7 +54,7 @@ export default async function Sales({ demo = false }: { demo?: boolean }) {
     <OfferAndForm packages={PACKAGES} />
     <section><h2>Questions and answers</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
     <section className="mid"><h2>Your skincare routine deserves the best!</h2><p>Choose your preferred Bio-Oil package and enjoy our special promotional prices.</p><Countdown endsAt={endsAt} /><a className="cta" href="#order">Order now</a></section>
-    <p className="mid">{s.whatsapp && <><a href={`https://wa.me/${s.whatsapp.replace(/^\+/, '').replace(/^0/, '234')}`}>Chat with us on WhatsApp</a> · </>}<a href="/privacy">Privacy</a></p>
+    <p className="mid">{s.whatsapp && <><a href={`https://wa.me/${s.whatsapp.replace(/^\+/, '').replace(/^0/, '234')}`}>Chat with us on WhatsApp</a> · </>}<a href="/delivery">Delivery and payment</a> · <a href="/privacy">Privacy</a></p>
     <div className="sticky"><span>Bio-Oil 200ml from <b>{naira(PACKAGES.single.price)}</b></span><a href="#order">Order now</a></div>
     <Toasts sales={sales} demo={demo} />
   </div>;

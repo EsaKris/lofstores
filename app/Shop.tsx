@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Script from 'next/script';
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 import { PACKAGES, STATES, naira } from '@/lib/config';
 import type { Packs } from '@/lib/settings';
 
@@ -33,6 +35,7 @@ export function OfferAndForm({ packages: PACKS }: { packages: Packs }) {
       const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.currentTarget)), package: pkg, price: p.price }) });
       const d = await r.json(); if (!r.ok) throw new Error(d.error); setDone(d.number); (window as any).gtag?.('event', 'generate_lead', { value: p.price, currency: 'NGN' }); (window as any).fbq?.('track', 'Lead', { value: p.price, currency: 'NGN' }, { eventID: d.number });
     } catch (x: any) { setError(x.message && !/fetch|JSON/.test(x.message) ? x.message : 'Your order was not sent. Check your connection and try again.'); }
+    (window as any).turnstile?.reset();
     setBusy(false);
   }
   return <>
@@ -57,6 +60,7 @@ export function OfferAndForm({ packages: PACKS }: { packages: Packs }) {
         {(Object.keys(PACKS) as (keyof typeof PACKAGES)[]).map(k => <label key={k} className={`pick${pkg === k ? ' on' : ''}`}><input type="radio" name="pick" checked={pkg === k} onChange={() => setPkg(k)} />{PACKS[k].label}, {PACKS[k].qty} bottle(s): {naira(PACKS[k].price)}</label>)}
         <div className="box" aria-live="polite">Bio-Oil Skincare Oil 200ml<br />Bottles you receive: <b>{p.qty}</b> (free: {p.free})<br />Original value: <s>{naira(p.was)}</s><br />Package price: {naira(p.price)}<br />You save: {naira(p.was - p.price)}<br /><b>Total to pay on delivery: {naira(p.price)}</b></div>
         {error && <p role="alert" style={{ color: '#bf4708', fontWeight: 700 }}>{error}</p>}
+        {SITE_KEY && <><Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" /><div className="cf-turnstile" data-sitekey={SITE_KEY} /></>}
         <button className="cta" disabled={busy}>{busy ? 'Sending your order…' : 'Complete my order'}</button>
         <small>We use your details only to confirm and deliver your order.</small>
       </form></>}</section>

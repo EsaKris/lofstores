@@ -1,0 +1,1 @@
+export default function manifest() { return { name: 'Bio-Oil 200ml Offer', short_name: 'Bio-Oil', start_url: '/', display: 'standalone' as const, background_color: '#fff8f7', theme_color: '#bf4708', icons: [{ src: '/icon.png', sizes: '192x192', type: 'image/png' }] }; }

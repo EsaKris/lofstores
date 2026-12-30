@@ -11,6 +11,8 @@ Sales page order form: POST JSON to `/api/order` with name, phone, alt_phone, em
 Product and step pictures are in `public/images`. Add your own, with the customer's permission: `before-after-1.jpg` to `-4.jpg` and `whatsapp-1.jpg` to `-4.jpg` (cover names, numbers and addresses first). Add genuine reviews in `REVIEWS` in `app/page.tsx`.
 
 ## Also
+- Bot check: create a free Cloudflare Turnstile widget for your domain and set both TURNSTILE keys.
+- Google: add the property in Search Console, set `GOOGLE_SITE_VERIFICATION` to the code from its HTML tag method, redeploy, verify, then submit `/sitemap.xml`.
 - Email: verify your domain at resend.com, then set `RESEND_API_KEY`, `EMAIL_FROM` (e.g. `Bio-Oil <orders@yourdomain.com>`) and `SITE_URL`.
 - Google Analytics: enter the G- ID on the Settings page.
 - Run `supabase/008_permissions.sql` last, or every page fails with "permission denied".
