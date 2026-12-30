@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { sendPurchase } from '@/lib/meta';
 import { backup } from '@/lib/backup';
+import { sendEmail, ORDER_EMAIL } from '@/lib/email';
 import { db } from '@/lib/db';
 import { getStaff } from '@/lib/auth';
 import { createOrder } from '@/lib/orders';
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
       ...(me.role === 'admin' && s('rep_id') ? { rep_id: s('rep_id') } : {}) }).eq('id', id).is('remittance_id', null);
     if (error) return go(page, 'Could not save');
     await db.from('order_events').insert({ order_id: id, staff_id: me.id, status, note: s('note') || null });
+    if (status !== o.status && ORDER_EMAIL[status]) after(() => sendEmail(o.email, `Bio-Oil order ${o.number}`, [`Hello ${o.name},`, ORDER_EMAIL[status], `Order ${o.number}: ${o.qty} bottle(s), pay on delivery.`]));
     after(async () => {
       const { data: ag } = agent ? await db.from('agents').select('name').eq('id', agent).maybeSingle() : { data: null };
       await backup('Updates', { number: o.number, customer: o.name, phone: o.phone, status: STATUS[status], note: s('note'), agent: ag?.name, delivery_fee: fee, follow_up_on: s('follow_up_on'), by: me.name });
@@ -52,9 +54,10 @@ export async function POST(req: Request) {
       if (!Number.isInteger(price) || !Number.isInteger(was) || price <= 0 || was < price) return go('/admin/settings', 'Use whole naira amounts. The old price cannot be lower than the selling price.');
       packages[k] = { price, was };
     }
-    const whatsapp = s('whatsapp').replace(/[\s-]/g, ''), pixel = s('pixel');
+    const whatsapp = s('whatsapp').replace(/[\s-]/g, ''), pixel = s('pixel'), ga = s('ga').toUpperCase();
+    if (ga && !/^G-[A-Z0-9]+$/.test(ga)) return go('/admin/settings', 'The Google Analytics ID starts with G-');
     if ((whatsapp && !/^(\+?234|0)\d{10}$/.test(whatsapp)) || (pixel && !/^\d{5,20}$/.test(pixel))) return go('/admin/settings', 'Check the WhatsApp number and Pixel ID');
-    const { error } = await db.from('settings').update({ data: { packages, banner: s('banner'), headline: s('headline'), intro: s('intro'), whatsapp, pixel } }).eq('id', 1);
+    const { error } = await db.from('settings').update({ data: { packages, banner: s('banner'), headline: s('headline'), intro: s('intro'), whatsapp, pixel, ga } }).eq('id', 1);
     revalidatePath('/'); revalidatePath('/demo');
     return go('/admin/settings', error ? 'Could not save' : 'Saved');
   }
@@ -108,6 +111,7 @@ export async function POST(req: Request) {
     if (error || !data.user) return team('Could not create the login: ' + (error?.message || ''));
     const { error: e2 } = await db.from('staff').insert({ id: data.user.id, name: s('name'), role });
     if (e2) { await db.auth.admin.deleteUser(data.user.id); return team('Could not add this person'); }
+    after(() => sendEmail(email, 'Your Bio-Oil staff account', [`Hello ${s('name')},`, `You have been added as ${role === 'admin' ? 'an admin' : 'a sales representative'}.`, `Sign in at ${process.env.SITE_URL || ''}/login with this email address.`, 'Your admin will give you your temporary password separately.']));
     return team(`${s('name')} added`);
   }
   if (act === 'staff_password') {

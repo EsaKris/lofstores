@@ -15,6 +15,7 @@ export default async function Settings(props: { searchParams: Promise<{ msg?: st
         <label>Main headline<input name="headline" maxLength={90} defaultValue={s.headline} required /></label>
         <label>Text under the headline<textarea name="intro" rows={3} maxLength={300} defaultValue={s.intro} required /></label>
         <label>WhatsApp number for customers (leave empty to hide)<input name="whatsapp" inputMode="tel" placeholder="08012345678" defaultValue={s.whatsapp} /></label>
-        <label>Meta Pixel ID<input name="pixel" inputMode="numeric" defaultValue={s.pixel} /></label></div>
+        <label>Meta Pixel ID<input name="pixel" inputMode="numeric" defaultValue={s.pixel} /></label>
+        <label>Google Analytics ID<input name="ga" placeholder="G-XXXXXXXXXX" defaultValue={s.ga} /></label></div>
       <button className="btn">Save settings</button></form></>;
 }

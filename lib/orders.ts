@@ -1,5 +1,6 @@
 import { after } from 'next/server';
 import { backup } from './backup';
+import { sendEmail } from './email';
 import { db } from './db';
 import { STATES, type PackageKey } from './config';
 import { getSettings } from './settings';
@@ -20,7 +21,8 @@ export async function createOrder(b: any) {
   if ((recent?.length || 0) >= 5) return { error: 'This number has placed several orders today. Please wait for our call.' };
   const row = { name, phone, state, address, alt_phone: clean(b.alt_phone, 20) || null, email: clean(b.email, 160) || null, package: b.package, qty: p.qty, amount: p.price };
   const { data, error } = await db.from('orders').insert({ ...row, meta: b.meta || null }).select('number').abortSignal(wait()).single();
-  if (!error) { after(() => backup('Orders', { ...row, number: data.number, saved_in_crm: 'yes' })); return { number: data.number as string }; }
+  if (!error) { after(() => backup('Orders', { ...row, number: data.number, saved_in_crm: 'yes' }));
+    after(() => sendEmail(row.email, `We received your order ${data.number}`, [`Hello ${name},`, `We received your order for ${p.qty} bottle(s) of Bio-Oil 200ml. You pay ₦${p.price.toLocaleString('en-NG')} on delivery.`, 'Our representative will call you to confirm it.'])); return { number: data.number as string }; }
   // Database unreachable: the sheet becomes the record. Only report success if it really saved.
   const number = 'BK-' + Date.now().toString(36).toUpperCase();
   return (await backup('Orders', { ...row, number, saved_in_crm: 'NO - add to CRM' })) ? { number } : { error: 'We could not save your order. Please try again.' };

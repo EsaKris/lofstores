@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { naira } from '@/lib/config';
 import { Countdown, Toasts, OfferAndForm, type Sale } from './Shop';
 import Pixel from './Pixel';
+import Analytics from './Analytics';
 import { getSettings, type Packs } from '@/lib/settings';
 export const title = 'Buy Original Bio-Oil 200ml in Nigeria | Special Bundle Offers';
 export const describe = (PACKAGES: Packs) => `Get Original Bio-Oil Skincare Oil 200ml in Nigeria. Buy one bottle for ${naira(PACKAGES.single.price)} or enjoy Buy 2 Get 1 Free for ${naira(PACKAGES.starter.price)} and Buy 4 Get 2 Free for ${naira(PACKAGES.popular.price)}.`;
@@ -26,12 +27,12 @@ export default async function Sales({ demo = false }: { demo?: boolean }) {
   }
   const reviews = REVIEWS.length || !demo ? REVIEWS : Array.from({ length: 12 }, (_, i) => ({ name: `Sample customer ${i + 1}`, text: 'Sample placeholder. Replace with a genuine review, photo or video.', date: 'Sample' }));
   const endsAt = c?.ends_at || null;
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: 'Bio-Oil Skincare Oil 200ml', description, image: `${process.env.SITE_URL || ''}/images/bio-oil.png`, brand: { '@type': 'Brand', name: 'Bio-Oil' }, offers: { '@type': 'Offer', price: PACKAGES.single.price, priceCurrency: 'NGN' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: 'Bio-Oil Skincare Oil 200ml', description, image: `${process.env.SITE_URL || ''}/images/bio-oil.png`, brand: { '@type': 'Brand', name: 'Bio-Oil' }, offers: { '@type': 'AggregateOffer', priceCurrency: 'NGN', lowPrice: PACKAGES.single.price, highPrice: PACKAGES.popular.price, offerCount: 3, offers: Object.values(PACKAGES).map(p => ({ '@type': 'Offer', name: `${p.qty} x 200ml`, price: p.price, priceCurrency: 'NGN', url: process.env.SITE_URL || '/' })) } };
   const cta = <><a className="cta" href="#order">Order your Bio-Oil now</a><a className="cta alt" href="#offers">View special offers</a></>;
   return <div className="lp">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
     <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" />
-    {!demo && <Pixel id={s.pixel} />}
+    {!demo && <><Pixel id={s.pixel} /><Analytics id={s.ga} /></>}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     <div className="bar">{s.banner}</div>

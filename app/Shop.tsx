@@ -31,7 +31,7 @@ export function OfferAndForm({ packages: PACKS }: { packages: Packs }) {
     e.preventDefault(); setBusy(true); setError('');
     try {
       const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(e.currentTarget)), package: pkg, price: p.price }) });
-      const d = await r.json(); if (!r.ok) throw new Error(d.error); setDone(d.number); (window as any).fbq?.('track', 'Lead', { value: p.price, currency: 'NGN' }, { eventID: d.number });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error); setDone(d.number); (window as any).gtag?.('event', 'generate_lead', { value: p.price, currency: 'NGN' }); (window as any).fbq?.('track', 'Lead', { value: p.price, currency: 'NGN' }, { eventID: d.number });
     } catch (x: any) { setError(x.message && !/fetch|JSON/.test(x.message) ? x.message : 'Your order was not sent. Check your connection and try again.'); }
     setBusy(false);
   }
