@@ -11,6 +11,7 @@ Sales page order form: POST JSON to `/api/order` with name, phone, alt_phone, em
 Product and step pictures are in `public/images`. Add your own, with the customer's permission: `before-after-1.jpg` to `-4.jpg` and `whatsapp-1.jpg` to `-4.jpg` (cover names, numbers and addresses first). Add genuine reviews in `REVIEWS` in `app/page.tsx`.
 
 ## Also
+- Run `supabase/008_permissions.sql` last, or every page fails with "permission denied".
 - Run `supabase/007_settings.sql` to enable the Settings page.
 - Run `supabase/006_tracking.sql`.
 - Google Sheets backup: paste `google-sheets/Code.gs` into a new Sheet (Extensions → Apps Script), set SECRET, Deploy → Web app, run as **Me**, access **Anyone**. Put the web app URL in `SHEETS_WEBHOOK_URL` and the secret in `SHEETS_SECRET`. Keep the Sheet private. It gets tabs for Orders, Updates, Money, Expenses and Agents (no staff pay or bank details). If you edit the script later, deploy a **new version**.
